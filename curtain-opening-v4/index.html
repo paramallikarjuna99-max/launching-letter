@@ -194,7 +194,7 @@
   <section id="curtain-intro" aria-label="Curtain opening">
     <video id="curtain-video" src="curtain_intro_1080p.mp4" muted playsinline preload="auto"></video>
     <!-- Replace this file to change the opening music. -->
-    <audio id="launch-music" src="launch-music.mp3" preload="auto"></audio>
+    <audio id="launch-music" src="launch-music.mp3" preload="auto" muted></audio>
     <canvas id="clean-patch" aria-hidden="true"></canvas>
     <canvas id="fireworks" aria-hidden="true"></canvas>
     <div id="launch-count" role="status" aria-live="polite" hidden></div>
@@ -231,7 +231,7 @@
       <button class="control" id="play" type="button">Play opening</button>
     </div>
     <div class="intro-bottom">
-      <button class="control" id="sound" type="button" aria-pressed="false">Sound off</button>
+      <button class="control" id="sound" type="button" aria-pressed="false">Play music</button>
     </div>
     <section id="review-panel" aria-label="Video timing review" hidden>
       <div class="review-row">
@@ -254,11 +254,11 @@
     const intro = document.querySelector('#curtain-intro');
     const video = document.querySelector('#curtain-video');
     const music = document.querySelector('#launch-music');
-    let soundEnabled = true, soundBlocked = false;
+    let soundEnabled = false, soundBlocked = false, musicOffset = 0;
     music.volume = .65;
     video.volume = .25;
     function syncMusic() {
-      const position = video.currentTime / PLAYBACK_RATE;
+      const position = Math.max(0, video.currentTime / PLAYBACK_RATE - musicOffset);
       if (Number.isFinite(music.duration) && Math.abs(music.currentTime - position) > .18)
         music.currentTime = Math.min(position, music.duration);
     }
@@ -490,7 +490,7 @@
     }
 
     function updateSound() {
-      sound.textContent = soundBlocked ? 'Tap for sound' : soundEnabled ? 'Sound on' : 'Sound off';
+      sound.textContent = soundBlocked ? 'Tap for sound' : soundEnabled ? 'Mute sound' : 'Play music';
       sound.setAttribute('aria-pressed', String(soundEnabled));
     }
     function finish() {
@@ -522,6 +522,11 @@
       home.inert = true;
       document.body.classList.add('opening');
       fallback.hidden = true;
+      soundEnabled = false;
+      soundBlocked = false;
+      musicOffset = 0;
+      music.pause();
+      if (music.readyState >= 1) music.currentTime = 0;
       video.muted = true;
       music.muted = !soundEnabled;
       video.defaultPlaybackRate = PLAYBACK_RATE;
@@ -560,7 +565,11 @@
       soundEnabled = !soundEnabled;
       soundBlocked = false;
       music.muted = !soundEnabled;
-      if (soundEnabled) { playMusic(); prepareSound(); }
+      if (soundEnabled) {
+        musicOffset = video.currentTime / PLAYBACK_RATE - music.currentTime;
+        playMusic();
+        prepareSound();
+      }
       else music.pause();
       updateSound();
     });

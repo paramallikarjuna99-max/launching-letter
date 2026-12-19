@@ -2,8 +2,8 @@
 
 ## Opening music
 
-The opening uses `launch-music.mp3`. Music starts when you press **Play music**
-during the opening. Press **Mute sound** to stop it.
+The opening uses `launch-music.mp3`. The centered **Launch** button starts the
+curtain and music together. Press **Mute sound** during the opening to stop it.
 Replace `launch-music.mp3` with another MP3 to change the music later. The
 first 24 seconds play and fade out at the end of the opening. You can also edit
 the `src` on the `launch-music` audio element in `index.html` to use another

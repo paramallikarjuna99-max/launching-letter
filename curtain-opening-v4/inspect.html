@@ -1,0 +1,22 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Curtain frame inspection</title>
+<style>body{background:#222;color:white;font:16px system-ui;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}canvas{width:100%;height:auto}figure{margin:0}</style>
+<video id="v" src="curtain_intro_1080p.mp4" muted preload="auto" style="display:none"></video>
+<script src="fireworks.js"></script>
+<script>
+const v=document.querySelector('#v');
+v.addEventListener('loadeddata',async()=>{
+  for(const t of [0,1,2,3,4,5,6,7,8,9,10,12,14]){
+    await new Promise(resolve=>{v.addEventListener('seeked',resolve,{once:true});v.currentTime=Math.max(.01,t);});
+    const fig=document.createElement('figure'),c=document.createElement('canvas'),label=document.createElement('figcaption');
+    c.width=400;c.height=225;
+    const ctx=c.getContext('2d');
+    ctx.drawImage(v,0,0,400,225);
+    const a=curtainAperture(t,v.videoWidth,v.videoHeight,400,225);
+    if(a){
+      ctx.strokeStyle='#58ff9b';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+      ctx.strokeRect(a.left,a.top,a.right-a.left,a.bottom-a.top);
+    }
+    label.textContent=t+' seconds';fig.append(c,label);document.body.append(fig);
+  }
+});
+</script>

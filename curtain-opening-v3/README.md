@@ -1,0 +1,21 @@
+# Royal Curtain Opening — Version 3
+
+Open `index.html` in a browser. Keep `curtain_intro_1080p.mp4` beside it.
+Version 3 keeps Version 2's radial bursts and fountains. More bursts appear
+in gold, pink, cyan, violet, green and orange. Effects are clipped as the
+velvet moves aside. Larger fireworks begin at 1.8 seconds. Sound is optional.
+The opening bounds
+are calibrated in `curtainAperture` in `fireworks.js` for the supplied video.
+The opening lasts approximately 25 seconds, including the upward slide into
+the fan-page preview. The source video plays at 60% speed. The new gold
+countdown runs from 5 to 1 at seconds 15.3–20.3. The brush-lettered words Are,
+You and Ready begin at seconds 11, 12 and 13, and fade out at 15.3 seconds.
+A clean stage frame covers the countdown embedded in the source video.
+The video starts muted and offers a sound toggle and Skip. Replay is available
+on the preview page. Add `?review=1` to the preview URL to inspect individual
+seconds and mark sections.
+
+To integrate it into the real site, keep the `#curtain-intro` section, its
+styles, playback script and `fireworks.js`. Replace the demo `#home` content with the existing
+homepage and update the video path if it lives in a different assets folder.
+The intro respects reduced-motion preferences by entering the homepage directly.

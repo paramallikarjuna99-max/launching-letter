@@ -1,8 +1,8 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const allowed = new Set(['index.html', 'fireworks.js', 'curtain_intro_1080p.mp4', 'inspect.html']);
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp4': 'video/mp4' };
+const allowed = new Set(['index.html', 'fireworks.js', 'curtain_intro_1080p.mp4', 'launch-music.wav', 'inspect.html']);
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp4': 'video/mp4', '.wav': 'audio/wav' };
 http.createServer((req, res) => {
   const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
   if (!allowed.has(name) || !['GET', 'HEAD'].includes(req.method)) {

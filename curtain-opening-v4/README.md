@@ -1,5 +1,14 @@
 # Royal Curtain Opening — Version 4
 
+## Opening music
+
+The original instrumental score is in `launch-music.wav`. Press **Sound off**
+during the opening to turn on music and effects. Sound starts muted to respect
+browser autoplay rules. Replace `launch-music.wav` with your own 25-second WAV
+file to change the music later. You can also edit the `src` on the `launch-music`
+audio element in `index.html` to use another audio format. The original score
+can be regenerated with `node generate-music.js`.
+
 Open `index.html` in a browser. Keep `curtain_intro_1080p.mp4` beside it.
 Version 4 keeps Version 3's timing and effects, with larger gold countdown numbers.
 It keeps Version 2's radial bursts and fountains. More bursts appear

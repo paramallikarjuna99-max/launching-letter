@@ -193,6 +193,8 @@
   </main>
   <section id="curtain-intro" aria-label="Curtain opening">
     <video id="curtain-video" src="curtain_intro_1080p.mp4" muted playsinline preload="auto"></video>
+    <!-- Replace this file to change the opening music. -->
+    <audio id="launch-music" src="launch-music.wav" preload="auto" muted></audio>
     <canvas id="clean-patch" aria-hidden="true"></canvas>
     <canvas id="fireworks" aria-hidden="true"></canvas>
     <div id="launch-count" role="status" aria-live="polite" hidden></div>
@@ -251,6 +253,18 @@
   <script>
     const intro = document.querySelector('#curtain-intro');
     const video = document.querySelector('#curtain-video');
+    const music = document.querySelector('#launch-music');
+    music.volume = .65;
+    video.volume = .25;
+    function syncMusic() {
+      const position = video.currentTime / PLAYBACK_RATE;
+      if (Number.isFinite(music.duration) && Math.abs(music.currentTime - position) > .18)
+        music.currentTime = Math.min(position, music.duration);
+    }
+    function playMusic() {
+      syncMusic();
+      if (!video.paused) music.play().catch(() => {});
+    }
     const home = document.querySelector('#home');
     const fallback = document.querySelector('#play-fallback');
     const sound = document.querySelector('#sound');
@@ -513,7 +527,11 @@
       else video.pause();
       frame = requestAnimationFrame(tick);
     }
-    video.addEventListener('playing', () => { fallback.hidden = true; });
+    video.addEventListener('playing', () => { fallback.hidden = true; playMusic(); });
+    video.addEventListener('pause', () => music.pause());
+    video.addEventListener('seeking', syncMusic);
+    video.addEventListener('seeked', syncMusic);
+    music.addEventListener('loadedmetadata', syncMusic);
     video.addEventListener('ended', () => {
       if (reviewMode) { reviewPlay.textContent = 'Play'; return; }
       finish();
@@ -530,6 +548,8 @@
     });
     sound.addEventListener('click', () => {
       video.muted = !video.muted;
+      music.muted = video.muted;
+      if (!video.muted) playMusic();
       if (!video.muted) prepareSound();
       updateSound();
     });

@@ -42,7 +42,7 @@
       position: absolute; left: 0; right: 0; display: flex; align-items: center;
       justify-content: space-between; gap: .75rem; padding: max(1rem, 2.5vh) max(1rem, 3vw);
     }
-    .intro-top { top: 0; background: linear-gradient(#200813b8, transparent) }
+    .intro-top { top: 0; justify-content: flex-end; background: linear-gradient(#200813b8, transparent) }
     .intro-bottom { bottom: 0; background: linear-gradient(transparent, #200813c9) }
     .intro-brand { font-size: clamp(1.1rem, 2.5vw, 1.8rem); text-shadow: 0 2px 8px #000 }
     .control {
@@ -239,7 +239,6 @@
       </span>
     </div>
     <div class="intro-top">
-      <span class="intro-brand">The Rohit's World</span>
       <button class="control" id="skip" type="button">Skip opening →</button>
     </div>
     <div id="play-fallback" hidden>

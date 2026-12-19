@@ -194,7 +194,7 @@
   <section id="curtain-intro" aria-label="Curtain opening">
     <video id="curtain-video" src="curtain_intro_1080p.mp4" muted playsinline preload="auto"></video>
     <!-- Replace this file to change the opening music. -->
-    <audio id="launch-music" src="launch-music.wav" preload="auto" muted></audio>
+    <audio id="launch-music" src="launch-music.mp3" preload="auto"></audio>
     <canvas id="clean-patch" aria-hidden="true"></canvas>
     <canvas id="fireworks" aria-hidden="true"></canvas>
     <div id="launch-count" role="status" aria-live="polite" hidden></div>
@@ -254,6 +254,7 @@
     const intro = document.querySelector('#curtain-intro');
     const video = document.querySelector('#curtain-video');
     const music = document.querySelector('#launch-music');
+    let soundEnabled = true, soundBlocked = false;
     music.volume = .65;
     video.volume = .25;
     function syncMusic() {
@@ -263,7 +264,14 @@
     }
     function playMusic() {
       syncMusic();
-      if (!video.paused) music.play().catch(() => {});
+      if (!video.paused && soundEnabled) music.play().catch(() => {
+        if (!video.paused && soundEnabled) {
+          soundEnabled = false;
+          soundBlocked = true;
+          music.muted = true;
+          updateSound();
+        }
+      });
     }
     const home = document.querySelector('#home');
     const fallback = document.querySelector('#play-fallback');
@@ -380,7 +388,7 @@
       } catch {}
     }
     function crackle() {
-      if (video.muted || !audio || audio.state !== 'running') return;
+      if (!soundEnabled || !audio || audio.state !== 'running') return;
       if (audio.currentTime - lastCrackle < .7) return;
       lastCrackle = audio.currentTime;
       const length = Math.floor(audio.sampleRate * .22);
@@ -401,6 +409,7 @@
       if (!active) return;
       const sourceTime = video.currentTime;
       const t = sourceTime / PLAYBACK_RATE;
+      music.volume = .65 * Math.max(0, Math.min(1, (EXIT_AT - t) / .85));
       const { width, height } = fireworks.size();
       const aperture = curtainAperture(sourceTime, video.videoWidth, video.videoHeight, width, height);
       paintPlate(sourceTime, width, height);
@@ -481,8 +490,8 @@
     }
 
     function updateSound() {
-      sound.textContent = video.muted ? 'Sound off' : 'Sound on';
-      sound.setAttribute('aria-pressed', String(!video.muted));
+      sound.textContent = soundBlocked ? 'Tap for sound' : soundEnabled ? 'Sound on' : 'Sound off';
+      sound.setAttribute('aria-pressed', String(soundEnabled));
     }
     function finish() {
       if (!active) return;
@@ -514,6 +523,7 @@
       document.body.classList.add('opening');
       fallback.hidden = true;
       video.muted = true;
+      music.muted = !soundEnabled;
       video.defaultPlaybackRate = PLAYBACK_RATE;
       video.playbackRate = PLAYBACK_RATE;
       updateSound();
@@ -547,10 +557,11 @@
       fallback.hidden = false;
     });
     sound.addEventListener('click', () => {
-      video.muted = !video.muted;
-      music.muted = video.muted;
-      if (!video.muted) playMusic();
-      if (!video.muted) prepareSound();
+      soundEnabled = !soundEnabled;
+      soundBlocked = false;
+      music.muted = !soundEnabled;
+      if (soundEnabled) { playMusic(); prepareSound(); }
+      else music.pause();
       updateSound();
     });
     document.querySelector('#play').addEventListener('click', playOpening);

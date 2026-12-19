@@ -2,12 +2,12 @@
 
 ## Opening music
 
-The original instrumental score is in `launch-music.wav`. Press **Sound off**
-during the opening to turn on music and effects. Sound starts muted to respect
-browser autoplay rules. Replace `launch-music.wav` with your own 25-second WAV
-file to change the music later. You can also edit the `src` on the `launch-music`
-audio element in `index.html` to use another audio format. The original score
-can be regenerated with `node generate-music.js`.
+The opening uses `launch-music.mp3` and tries to play sound automatically.
+If the browser blocks autoplay, press **Tap for sound** during the opening.
+Replace `launch-music.mp3` with another MP3 to change the music later. The
+first 24 seconds play and fade out at the end of the opening. You can also edit
+the `src` on the `launch-music` audio element in `index.html` to use another
+audio format. The earlier instrumental is retained in `launch-music.wav`.
 
 Open `index.html` in a browser. Keep `curtain_intro_1080p.mp4` beside it.
 Version 4 keeps Version 3's timing and effects, with larger gold countdown numbers.

@@ -378,7 +378,7 @@
       const x = width * .10, bandWidth = width * .80;
       const y = height * .90, bandHeight = height * .10;
       // Replace the fixed hem with the stage visible in a clean, open frame.
-      hemContext.drawImage(hemBackdrop, 48, 261, 384, 9, x, y, bandWidth, bandHeight);
+      hemContext.drawImage(hemBackdrop, 48, 268, 384, 2, x, y, bandWidth, bandHeight);
       const progress = aperture
         ? Math.max(0, Math.min(1, (aperture.right - aperture.left) / (width * .79))) : 0;
       const lift = bandHeight * 1.35 * progress;

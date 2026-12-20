@@ -409,9 +409,12 @@
     plateSource.addEventListener('loadeddata', () => { plateSource.currentTime = 5.5; }, { once: true });
     plateSource.addEventListener('seeked', () => {
       capturePlate(plateSource);
-      captureHemBackdrop(plateSource);
-      plateSource.removeAttribute('src');
-      plateSource.load();
+      plateSource.currentTime = 10.5;
+      plateSource.addEventListener('seeked', () => {
+        captureHemBackdrop(plateSource);
+        plateSource.removeAttribute('src');
+        plateSource.load();
+      }, { once: true });
     }, { once: true });
     plateSource.src = video.src;
     function paintPlate(sourceTime, width, height) {

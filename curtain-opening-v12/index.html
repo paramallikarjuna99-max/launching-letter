@@ -389,10 +389,12 @@
         x, y, bandWidth, bandHeight);
       const progress = aperture
         ? Math.max(0, Math.min(1, (aperture.right - aperture.left) / (width * .79))) : 0;
-      const lift = bandHeight * 1.35 * progress;
+      const lift = bandHeight * 2.4 * progress;
+      hemContext.globalAlpha = 1 - Math.pow(progress, .7);
       hemContext.drawImage(video, video.videoWidth * .10, video.videoHeight * .90,
         video.videoWidth * .80, video.videoHeight * .055,
         x, y + bandHeight * .10 - lift, bandWidth, bandHeight * .55);
+      hemContext.globalAlpha = 1;
     }
     function capturePlate(source) {
       if (!source.videoWidth || !source.videoHeight) return;

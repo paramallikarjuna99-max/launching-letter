@@ -356,15 +356,22 @@
     const hemContext = hemCanvas.getContext('2d');
     const hemBackdrop = document.createElement('canvas');
     hemBackdrop.width = 480;
-    hemBackdrop.height = 270;
+    hemBackdrop.height = 24;
     const hemBackdropContext = hemBackdrop.getContext('2d');
     let hemBackdropReady = false;
     let patchReady = false;
-    function captureHemBackdrop(source) {
-      if (!source.videoWidth || !source.videoHeight) return;
-      hemBackdropContext.drawImage(source, 0, 0, hemBackdrop.width, hemBackdrop.height);
+    function captureHemBackdrop() {
+      const still = document.querySelector('.curtain-still');
+      if (!still.complete || !still.naturalWidth || !still.naturalHeight) return;
+      hemBackdropContext.drawImage(still,
+        still.naturalWidth * .10, still.naturalHeight * .96,
+        still.naturalWidth * .80, still.naturalHeight * .04,
+        0, 0, hemBackdrop.width, hemBackdrop.height);
       hemBackdropReady = true;
     }
+    const hemStill = document.querySelector('.curtain-still');
+    if (hemStill.complete) captureHemBackdrop();
+    else hemStill.addEventListener('load', captureHemBackdrop, { once: true });
     function paintLowerCurtain(sourceTime, width, height, aperture) {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       const pixelWidth = Math.round(width * dpr), pixelHeight = Math.round(height * dpr);
@@ -378,7 +385,8 @@
       const x = width * .10, bandWidth = width * .80;
       const y = height * .90, bandHeight = height * .10;
       // Replace the fixed hem with the stage visible in a clean, open frame.
-      hemContext.drawImage(hemBackdrop, 48, 268, 384, 2, x, y, bandWidth, bandHeight);
+      hemContext.drawImage(hemBackdrop, 0, 0, hemBackdrop.width, hemBackdrop.height,
+        x, y, bandWidth, bandHeight);
       const progress = aperture
         ? Math.max(0, Math.min(1, (aperture.right - aperture.left) / (width * .79))) : 0;
       const lift = bandHeight * 1.35 * progress;
@@ -409,12 +417,8 @@
     plateSource.addEventListener('loadeddata', () => { plateSource.currentTime = 5.5; }, { once: true });
     plateSource.addEventListener('seeked', () => {
       capturePlate(plateSource);
-      plateSource.currentTime = 10.5;
-      plateSource.addEventListener('seeked', () => {
-        captureHemBackdrop(plateSource);
-        plateSource.removeAttribute('src');
-        plateSource.load();
-      }, { once: true });
+      plateSource.removeAttribute('src');
+      plateSource.load();
     }, { once: true });
     plateSource.src = video.src;
     function paintPlate(sourceTime, width, height) {

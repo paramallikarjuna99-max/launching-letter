@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Rohit's World | Curtain Premiere V7</title>
+  <style>
+    :root {
+      --wine: #5e1d35;
+      --velvet: #310a18;
+      --cream: #ebe5df;
+      --beige: #cdbdae;
+      --gold: #b38a4c;
+    }
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body { margin: 0; background: var(--cream); color: #211b19; font-family: Georgia, 'Times New Roman', serif }
+    button { cursor: pointer; font: inherit }
+    button:focus-visible { outline: 3px solid #e6bc72; outline-offset: 4px }
+    body.opening { overflow: hidden }
+    #curtain-intro {
+      position: fixed; inset: 0; z-index: 10; overflow: hidden;
+      background: radial-gradient(ellipse at center, var(--wine), var(--velvet));
+      color: #fff0d3; transition: transform 1.1s cubic-bezier(.65,0,.25,1);
+    }
+    #curtain-intro.leaving { transform: translateY(-100%); pointer-events: none }
+    .curtain-still {
+      display: none; position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center; z-index: 1; pointer-events: none;
+    }
+    .awaiting-launch .curtain-still, .show-curtain-still .curtain-still { display: block }
+    .blend-curtain .curtain-still { animation: blendCurtain .6s linear 1.2s forwards }
+    @keyframes blendCurtain { from { opacity: 1 } to { opacity: 0 } }
+    #launch-gate {
+      position: absolute; inset: 0; display: grid; place-items: center; z-index: 4;
+    }
+    #launch-button {
+      padding: .85em 2.3em; border: 1px solid #f2cf8c; border-radius: 999px;
+      color: #fff0d3; background: linear-gradient(#78304b, #310a18);
+      box-shadow: 0 0 26px #d9af7055, 0 5px 16px #0008;
+      font: 700 clamp(1.2rem, 3vw, 2rem) Georgia, serif; letter-spacing: .1em;
+    }
+    #curtain-intro.awaiting-launch .intro-top,
+    #curtain-intro.awaiting-launch .intro-bottom,
+    #curtain-intro.awaiting-launch .progress-track { display: none }
+    #curtain-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+    .intro-top, .intro-bottom {
+      position: absolute; left: 0; right: 0; display: flex; align-items: center;
+      justify-content: space-between; gap: .75rem; padding: max(1rem, 2.5vh) max(1rem, 3vw);
+    }
+    .intro-top { top: 0; z-index: 3; justify-content: flex-end; background: linear-gradient(#200813b8, transparent) }
+    .intro-bottom { bottom: 0; z-index: 3; background: linear-gradient(transparent, #200813c9) }
+    .intro-brand { font-size: clamp(1.1rem, 2.5vw, 1.8rem); text-shadow: 0 2px 8px #000 }
+    .control {
+      padding: .65rem 1.1rem; border: 1px solid #d9af70; border-radius: 999px;
+      color: #fff0d3; background: #310a18d9; font: 500 .9rem system-ui, sans-serif;
+    }
+    #play-fallback {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      padding: 1rem 1.5rem; text-align: center; max-width: 90%;
+      border: 1px solid var(--gold); border-radius: 12px; background: var(--velvet);
+    }
+    #play-fallback p { font: .95rem system-ui, sans-serif; margin: 0 0 .8rem }
+    .progress-track { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: #ffffff25 }
+    #progress { display: block; height: 100%; width: 0; background: #e6bc72 }
+    #review-panel {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: min(880px, 94vw); padding: .8rem 1rem; border: 1px solid var(--gold);
+      border-radius: 12px; background: #310a18ed; color: #fff0d3;
+      font: 500 .85rem system-ui, sans-serif;
+    }
+    .review-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap }
+    #review-time { font-variant-numeric: tabular-nums; font-weight: 700; color: #ffe09a }
+    #review-seek { width: 100%; margin: .7rem 0 .2rem; accent-color: #e6bc72 }
+    #review-markers { display: flex; justify-content: space-between; gap: 2px }
+    #review-markers button {
+      padding: .2rem; min-width: 1.3rem; border: 0; border-radius: 4px;
+      color: #fff0d3; background: transparent; font: inherit; font-size: .75rem;
+    }
+    #review-markers button[aria-current="true"] { background: #79502d; color: white }
+    #review-selection { display: block; margin-top: .4rem; color: #ffe09a }
+    @media (max-width: 600px) {
+      #review-markers button { min-width: 0; padding: .15rem 1px; font-size: .65rem }
+      #review-panel { padding: .6rem }
+    }
+    #curtain-intro.reviewing .intro-bottom { top: 4rem; bottom: auto; right: auto; background: none }
+    #fireworks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+    #clean-patch { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+    #ready-message, #love-message {
+      position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+      display: grid; justify-items: center; gap: .03em; text-align: center;
+      color: #ffe7ae; font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 700; line-height: .98; letter-spacing: .01em;
+      text-shadow: 0 2px 4px #310a18, 0 0 22px #b87c36;
+      opacity: 1; transition: opacity .08s linear;
+    }
+    .ready-word { display: block; visibility: hidden }
+    .brush-lettering {
+      display: block; height: 1.08em; width: auto; overflow: visible;
+      transform: rotate(-6deg) skewX(-7deg);
+      filter: drop-shadow(0 2px 2px #310a18) drop-shadow(0 0 8px #b87c3677);
+    }
+    .brush-lettering use { stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round }
+    .ready-word.shown {
+      visibility: visible; animation: wordEnter .85s cubic-bezier(.2,.7,.25,1) both;
+    }
+    @keyframes wordEnter {
+      from { opacity: 0; transform: translateX(22px) scale(.94) }
+      to { opacity: 1; transform: translateX(0) scale(1) }
+    }
+    #ready-message.closing { opacity: 0 }
+    #love-message { z-index: 2; animation: loveEnter .18s ease-out both }
+    @keyframes loveEnter {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(.96) }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1) }
+    }
+    #launch-count {
+      position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+      color: #ffe7ae; font: italic 900 clamp(6rem, 22vw, 16rem)/1 Impact, 'Arial Black', sans-serif;
+      text-shadow: 0 3px 0 #9b5a27, 0 0 26px #b87c36, 0 2px 6px #310a18;
+    }
+    #launch-count.punch { animation: countEnter .75s ease-out both }
+    @keyframes countEnter {
+      from { opacity: .15; transform: translate(-50%, -50%) scale(1.3) }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1) }
+    }
+    .site-header { background: var(--beige); border-bottom: 1px solid var(--gold); padding: 18px max(6vw, 22px) }
+    .site-brand { color: var(--wine); font-size: clamp(1.6rem, 3vw, 2.2rem) }
+    .site-nav { margin-top: 14px; font: 600 .75rem system-ui, sans-serif; text-transform: uppercase; letter-spacing: .12em }
+    .hero { min-height: 72vh; display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 5vw; padding: 8vh 9.5vw }
+    .kicker { font: 600 .75rem system-ui, sans-serif; letter-spacing: .28em; text-transform: uppercase; color: #85612c }
+    .hero h1 { margin: .35em 0; color: var(--wine); font-size: clamp(2.7rem, 5vw, 5rem); line-height: 1.05; font-weight: 500 }
+    .hero h2 { margin: .6em 0; font-size: clamp(1.3rem, 2.4vw, 2rem) }
+    .hero p { color: var(--wine); font-size: clamp(1.1rem, 2vw, 1.5rem); font-style: italic; line-height: 1.5 }
+    .replay { padding: .85rem 1.3rem; border: 1px solid var(--gold); border-radius: 5px; color: var(--cream); background: var(--wine); font: 600 .9rem system-ui, sans-serif }
+    .seal {
+      justify-self: center; display: grid; place-items: center; width: min(100%, 330px); aspect-ratio: 4 / 5;
+      color: var(--wine); background: radial-gradient(ellipse, #f8f0e5, #d0bdab);
+      border: 8px solid #e2d6c9; outline: 1px solid var(--gold); outline-offset: -18px;
+      font-size: clamp(3rem, 7vw, 6rem); box-shadow: 0 14px 40px #50352625;
+    }
+    @media (max-width: 650px) {
+      .hero { grid-template-columns: 1fr; padding: 7vh 7vw }
+      .seal { width: min(65%, 220px) }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #curtain-intro { transition: none }
+    }
+  </style>
+</head>
+<body class="opening">
+  <!-- Custom dry-brush capitals used only by the timed title. -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <filter id="brush-edge" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency=".075 .42" numOctaves="2" seed="8" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="3.8" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <pattern id="brush-scratches" width="87" height="43" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+        <rect width="87" height="43" fill="white"/>
+        <path d="M2 7l32-1-24 2Zm39 12 42-2-31 3ZM8 31l24-1-17 2Zm45 9 29-1-22 2Z" fill="#888"/>
+      </pattern>
+      <mask id="brush-dry" x="-10" y="-10" width="500" height="160" maskUnits="userSpaceOnUse">
+        <rect x="-10" y="-10" width="500" height="160" fill="url(#brush-scratches)"/>
+      </mask>
+      <g id="brush-A">
+        <path d="M1 119 48 14 60 3 72 5 96 115 83 109 79 119 63 66 35 74 16 113 9 117 12 105Z
+                 M41 62 60 55 55 29Z" fill-rule="evenodd"/>
+        <path d="m2 123 17-30-9 24Zm60-119 9-4 7 29-8-16ZM25 73l45-13-34 16Z"/>
+      </g>
+      <g id="brush-R">
+        <path d="M3 119 23 25 31 11 64 6Q96 5 91 33 88 53 59 64L90 111 78 107 79 118 61 107 40 72 31 75 20 115 10 120 13 110Z
+                 M39 58Q67 51 73 31 75 22 63 23L46 26Z" fill-rule="evenodd"/>
+        <path d="m7 122 13-28-7 24Zm26-108 32-10-20 10Zm30 54 30 47-19-19Z"/>
+      </g>
+      <g id="brush-E">
+        <path d="M3 118 26 23 33 13 93 5 86 16 92 17 47 30 41 51 80 43 76 52 82 54 38 69 31 94 83 83 76 94 82 96 20 116 10 114Z"/>
+        <path d="m28 23 54-18-33 17ZM4 123l13-27-7 23Zm28-25 48-15-31 14Z"/>
+      </g>
+      <g id="brush-Y">
+        <path d="M4 18 18 12 42 49 77 12 94 4 88 18 94 15 52 69 38 112 26 121 28 107 21 115 33 70Z"/>
+        <path d="m5 15 19 25-13-10Zm70 2L97 2 83 18ZM24 119l11-22-6 20Z"/>
+      </g>
+      <g id="brush-O">
+        <path d="M28 118Q2 116 9 79L24 38Q35 9 65 7 96 5 94 32 93 57 72 90 53 117 28 118Z
+                 M35 99Q51 96 66 70 79 47 77 32 76 20 63 24 45 30 34 59 21 93 35 99Z" fill-rule="evenodd"/>
+        <path d="M9 101 18 72 12 104Zm56-96 21 2-14 4ZM50 111l21-19-12 16Z"/>
+      </g>
+      <g id="brush-U">
+        <path d="M19 20 35 10 29 33 34 29 22 84Q17 106 33 101 51 94 59 64L74 18 92 5 87 24 91 20 76 72Q64 113 31 118 1 122 4 96L12 49Z"/>
+        <path d="m12 36 8-19-4 24Zm62-19L96 2 84 21ZM5 104l8-27-3 30Z"/>
+      </g>
+      <g id="brush-D">
+        <path d="M3 119 25 23 32 12 63 7Q96 5 94 34 91 65 68 91 48 113 17 118L10 114Z
+                 M32 97Q55 88 70 61 83 36 74 27 65 18 45 30Z" fill-rule="evenodd"/>
+        <path d="m4 124 13-27-7 23ZM30 17 68 5 48 15Zm27 80 24-22-13 20Z"/>
+      </g>
+      <g id="brush-W"><path d="M18 15 37 8 24 88 47 47 59 43 57 86 80 18 96 5 76 76 59 114 43 120 45 74 20 115 5 121Z"/></g>
+      <g id="brush-I"><path d="M26 18 92 6 86 21 65 26 47 99 72 94 65 108 3 121 8 106 27 101 46 31 21 35Z"/></g>
+      <g id="brush-T"><path d="M13 20 97 4 91 20 62 26 38 112 23 121 40 31 4 38Z"/></g>
+      <g id="brush-H"><path d="M23 18 41 9 29 55 59 47 73 17 92 5 64 112 48 120 59 66 24 75 13 114 2 120Z"/></g>
+      <g id="brush-L"><path d="M26 19 45 8 23 98 80 84 74 97 8 119 3 114Z"/></g>
+      <g id="brush-V"><path d="M17 18 39 8 27 92 78 18 96 4 72 54 30 115 13 121 7 111Z"/></g>
+      <g id="brush-F"><path d="M26 20 94 5 87 20 45 30 38 53 81 43 73 58 34 71 22 114 4 121Z"/></g>
+      <g id="brush-M"><path d="M23 20 39 10 49 57 81 15 97 5 73 112 57 120 72 49 43 85 36 80 31 49 14 114 2 121Z"/></g>
+      <g id="brush-N"><path d="M24 20 40 9 55 76 73 18 94 5 65 112 48 120 32 52 15 113 2 120Z"/></g>
+      <g id="brush-S"><path d="M27 23Q55 5 94 6L86 23Q53 20 37 41L40 49 69 57Q89 67 70 92 47 117 4 121L12 102Q47 101 61 79L58 72 28 63Q8 54 27 23Z"/></g>
+    </defs>
+  </svg>
+  <!-- Replace this preview with the existing fan homepage when integrating. -->
+  <main id="home" inert>
+    <header class="site-header">
+      <div class="site-brand">The Rohit's World</div>
+      <div class="site-nav">Home · His Story · The Journey · Fan Zone</div>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="kicker">A tribute to</div>
+        <h1 tabindex="-1">Rohit Naidu Patnam</h1>
+        <h2>Real by nature. Remembered by hearts.</h2>
+        <p>“One journey. Countless memories. Millions of emotions.”</p>
+        <button class="replay" id="replay" type="button">Replay curtain opening</button>
+        <button class="replay" id="review-open" type="button">Review seconds</button>
+      </div>
+      <div class="seal" aria-hidden="true">RNP</div>
+    </section>
+  </main>
+  <section id="curtain-intro" class="awaiting-launch" aria-label="Curtain opening">
+    <video id="curtain-video" src="curtain_intro_1080p.mp4" muted playsinline preload="auto"></video>
+    <img class="curtain-still" src="royal-curtain.jpg" alt="" fetchpriority="high">
+    <!-- Replace this file to change the opening music. -->
+    <audio id="launch-music" src="launch-music.mp3" preload="auto" muted></audio>
+    <canvas id="clean-patch" aria-hidden="true"></canvas>
+    <canvas id="fireworks" aria-hidden="true"></canvas>
+    <div id="launch-gate">
+      <button class="control" id="launch-button" type="button">Launch</button>
+    </div>
+    <div id="launch-count" role="status" aria-live="polite" hidden></div>
+    <div id="love-message" role="img" aria-label="With love from your fans" hidden></div>
+    <div id="ready-message" role="img" aria-label="Are You Ready" hidden>
+      <span class="ready-word" aria-hidden="true">
+        <svg class="brush-lettering" viewBox="0 0 278 130" fill="currentColor">
+          <g filter="url(#brush-edge)" mask="url(#brush-dry)">
+            <use href="#brush-A"/><use href="#brush-R" x="91"/><use href="#brush-E" x="182"/>
+          </g>
+        </svg>
+      </span>
+      <span class="ready-word" aria-hidden="true">
+        <svg class="brush-lettering" viewBox="0 0 278 130" fill="currentColor">
+          <g filter="url(#brush-edge)" mask="url(#brush-dry)">
+            <use href="#brush-Y"/><use href="#brush-O" x="91"/><use href="#brush-U" x="182"/>
+          </g>
+        </svg>
+      </span>
+      <span class="ready-word" aria-hidden="true">
+        <svg class="brush-lettering" viewBox="0 0 460 130" fill="currentColor">
+          <g filter="url(#brush-edge)" mask="url(#brush-dry)">
+            <use href="#brush-R"/><use href="#brush-E" x="91"/><use href="#brush-A" x="182"/>
+            <use href="#brush-D" x="273"/><use href="#brush-Y" x="364"/>
+          </g>
+        </svg>
+      </span>
+    </div>
+    <div class="intro-top">
+      <button class="control" id="skip" type="button">Skip opening →</button>
+    </div>
+    <div id="play-fallback" hidden>
+      <p id="fallback-message">Press play to start the opening.</p>
+      <button class="control" id="play" type="button">Play opening</button>
+    </div>
+    <div class="intro-bottom">
+      <button class="control" id="sound" type="button" aria-pressed="false">Play music</button>
+    </div>
+    <section id="review-panel" aria-label="Video timing review" hidden>
+      <div class="review-row">
+        <button class="control" id="review-play" type="button">Play</button>
+        <button class="control" id="review-back" type="button" aria-label="Back one second">−1s</button>
+        <button class="control" id="review-forward" type="button" aria-label="Forward one second">+1s</button>
+        <output id="review-time">0:00.0 / 0:25.0</output>
+        <button class="control" id="mark-start" type="button">Mark start</button>
+        <button class="control" id="mark-end" type="button">Mark end</button>
+        <button class="control" id="review-exit" type="button">Exit review</button>
+      </div>
+      <input id="review-seek" type="range" min="0" max="25" step=".1" value="0" aria-label="Seek opening time">
+      <div id="review-markers"></div>
+      <output id="review-selection">Select a start and end time to note a section.</output>
+    </section>
+    <div class="progress-track" aria-hidden="true"><span id="progress"></span></div>
+  </section>
+  <script src="fireworks.js"></script>
+  <script>
+    const intro = document.querySelector('#curtain-intro');
+    const video = document.querySelector('#curtain-video');
+    const music = document.querySelector('#launch-music');
+    let soundEnabled = false, soundBlocked = false, musicOffset = 0;
+    music.volume = .65;
+    video.volume = .25;
+    function syncMusic() {
+      const position = Math.max(0, video.currentTime / PLAYBACK_RATE - musicOffset);
+      if (Number.isFinite(music.duration) && Math.abs(music.currentTime - position) > .18)
+        music.currentTime = Math.min(position, music.duration);
+    }
+    function playMusic() {
+      syncMusic();
+      if (!video.paused && soundEnabled) music.play().catch(() => {
+        if (!video.paused && soundEnabled) {
+          soundEnabled = false;
+          soundBlocked = true;
+          music.muted = true;
+          updateSound();
+        }
+      });
+    }
+    const home = document.querySelector('#home');
+    const fallback = document.querySelector('#play-fallback');
+    const sound = document.querySelector('#sound');
+    const launchGate = document.querySelector('#launch-gate');
+    const progress = document.querySelector('#progress');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const reviewMode = new URLSearchParams(location.search).has('review');
+    const reviewPanel = document.querySelector('#review-panel');
+    const reviewPlay = document.querySelector('#review-play');
+    const reviewSeek = document.querySelector('#review-seek');
+    const reviewTime = document.querySelector('#review-time');
+    const reviewMarkers = document.querySelector('#review-markers');
+    const PLAYBACK_RATE = .6;
+    const INTRO_SECONDS = 25;
+    const EXIT_AT = 23.85;
+    // Only the exposed stage receives fireworks.
+    const INSIDE_START = 1.8;
+    const fireworks = createFireworks(document.querySelector('#fireworks'));
+    // The source video has its own late countdown. Cover only that small
+    // center area with the same stage from an earlier, clean frame.
+    const patchCanvas = document.querySelector('#clean-patch');
+    const patchContext = patchCanvas.getContext('2d');
+    const cleanPatch = document.createElement('canvas');
+    let patchReady = false;
+    function capturePlate(source) {
+      if (!source.videoWidth || !source.videoHeight) return;
+      cleanPatch.width = 640;
+      cleanPatch.height = 640;
+      const g = cleanPatch.getContext('2d');
+      g.drawImage(source, source.videoWidth * .30, source.videoHeight * .18,
+        source.videoWidth * .40, source.videoHeight * .64, 0, 0, 640, 640);
+      g.globalCompositeOperation = 'destination-in';
+      const fade = g.createRadialGradient(320, 320, 235, 320, 320, 320);
+      fade.addColorStop(0, 'rgba(0,0,0,1)');
+      fade.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = fade;
+      g.fillRect(0, 0, 640, 640);
+      g.globalCompositeOperation = 'source-over';
+      patchReady = true;
+    }
+    const plateSource = document.createElement('video');
+    plateSource.muted = true;
+    plateSource.playsInline = true;
+    plateSource.preload = 'auto';
+    plateSource.addEventListener('loadeddata', () => { plateSource.currentTime = 5.5; }, { once: true });
+    plateSource.addEventListener('seeked', () => {
+      capturePlate(plateSource);
+      plateSource.removeAttribute('src');
+      plateSource.load();
+    }, { once: true });
+    plateSource.src = video.src;
+    function paintPlate(sourceTime, width, height) {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const pw = Math.round(width * dpr), ph = Math.round(height * dpr);
+      if (patchCanvas.width !== pw || patchCanvas.height !== ph) {
+        patchCanvas.width = pw; patchCanvas.height = ph;
+      }
+      patchContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+      patchContext.clearRect(0, 0, width, height);
+      if (!patchReady && sourceTime >= 5.2 && sourceTime <= 5.7 && video.readyState >= 2)
+        capturePlate(video);
+      if (!patchReady || sourceTime < 5.8 || sourceTime > 14.35) return;
+      const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
+      const iw = video.videoWidth * scale, ih = video.videoHeight * scale;
+      const ox = (width - iw) / 2, oy = (height - ih) / 2;
+      patchContext.globalAlpha = Math.min(1, (sourceTime - 5.8) / .2, (14.35 - sourceTime) / .2);
+      patchContext.drawImage(cleanPatch, ox + iw * .30, oy + ih * .18, iw * .40, ih * .64);
+      patchContext.globalAlpha = 1;
+    }
+    const readyMessage = document.querySelector('#ready-message');
+    const loveMessage = document.querySelector('#love-message');
+    // Reuse the same hand-drawn brush capitals, texture and gold color as the title.
+    function buildLoveLettering() {
+      const ns = 'http://www.w3.org/2000/svg';
+      const element = name => document.createElementNS(ns, name);
+      for (const line of ['WITH LOVE FROM', 'YOUR FANS']) {
+        const svg = element('svg');
+        const row = element('g');
+        row.setAttribute('transform', 'scale(.76 1)');
+        svg.setAttribute('class', 'brush-lettering');
+        svg.setAttribute('fill', 'currentColor');
+        svg.setAttribute('aria-hidden', 'true');
+        let x = 0;
+        for (const letter of line) {
+          if (letter === ' ') { x += 38; continue; }
+          const translated = element('g'), ink = element('g'), glyph = element('use');
+          translated.setAttribute('transform', `translate(${x} 0)`);
+          ink.setAttribute('filter', 'url(#brush-edge)');
+          ink.setAttribute('mask', 'url(#brush-dry)');
+          glyph.setAttribute('href', `#brush-${letter}`);
+          ink.append(glyph); translated.append(ink); row.append(translated);
+          x += 91;
+        }
+        svg.append(row);
+        svg.setAttribute('viewBox', `0 0 ${(x + 7) * .76} 130`);
+        loveMessage.append(svg);
+      }
+    }
+    buildLoveLettering();
+    function updateLoveMessage(time, stage) {
+      const visible = time >= 21.6 && time < EXIT_AT && !!stage;
+      loveMessage.hidden = !visible;
+      if (!visible) return;
+      loveMessage.style.left = ((stage.left + stage.right) / 2) + 'px';
+      loveMessage.style.top = ((stage.top + stage.bottom) / 2) + 'px';
+      loveMessage.style.fontSize = Math.max(14, Math.min(100,
+        (stage.right - stage.left) * .12, (stage.bottom - stage.top) * .25)) + 'px';
+    }
+    const launchCount = document.querySelector('#launch-count');
+    let displayedCount = null;
+    const readyWords = [...readyMessage.querySelectorAll('.ready-word')];
+    const wordTimes = [11.0, 12.0, 13.0];
+    function updateReadyMessage(time, stage) {
+      const visible = time >= 11.0 && time < 15.3 && !!stage;
+      readyMessage.hidden = !visible;
+      if (visible) {
+        readyMessage.style.left = ((stage.left + stage.right) / 2) + 'px';
+        readyMessage.style.top = ((stage.top + stage.bottom) / 2) + 'px';
+        readyMessage.style.fontSize = Math.max(22, Math.min(88,
+          (stage.right - stage.left) * .16, (stage.bottom - stage.top) * .22)) + 'px';
+      }
+      readyWords.forEach((word, index) => {
+        word.classList.toggle('shown', visible && time >= wordTimes[index]);
+      });
+      readyMessage.classList.toggle('closing', visible && time >= 15.15);
+    }
+    function updateCountdown(time, stage) {
+      const count = stage && time >= 15.3 && time < 20.3 ? 5 - Math.floor(time - 15.3) : null;
+      launchCount.hidden = count === null;
+      if (count !== null) {
+        launchCount.style.left = ((stage.left + stage.right) / 2) + 'px';
+        launchCount.style.top = ((stage.top + stage.bottom) / 2) + 'px';
+        if (count !== displayedCount) {
+          launchCount.textContent = count;
+          launchCount.classList.remove('punch');
+          void launchCount.offsetWidth;
+          launchCount.classList.add('punch');
+        }
+      }
+      displayedCount = count;
+    }
+    let active = false, hideTimer, endTimer, frame, finale = false;
+    let nextEdge = .35, nextInside = INSIDE_START, nextFountain = .6, lastVideoTime = 0;
+    let audio, lastCrackle = -Infinity;
+
+    function prepareSound() {
+      const AudioClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioClass) return;
+      try {
+        audio ||= new AudioClass();
+        if (audio.state === 'suspended') audio.resume().catch(() => {});
+      } catch {}
+    }
+    function crackle() {
+      if (!soundEnabled || !audio || audio.state !== 'running') return;
+      if (audio.currentTime - lastCrackle < .7) return;
+      lastCrackle = audio.currentTime;
+      const length = Math.floor(audio.sampleRate * .22);
+      const buffer = audio.createBuffer(1, length, audio.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++)
+        samples[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2);
+      const noise = audio.createBufferSource(), gain = audio.createGain(), filter = audio.createBiquadFilter();
+      noise.buffer = buffer;
+      filter.type = 'highpass';
+      filter.frequency.value = 900;
+      gain.gain.value = .12;
+      noise.connect(filter).connect(gain).connect(audio.destination);
+      noise.onended = () => { noise.disconnect(); filter.disconnect(); gain.disconnect(); };
+      noise.start();
+    }
+    function tick(time) {
+      if (!active) return;
+      const sourceTime = video.currentTime;
+      const t = sourceTime / PLAYBACK_RATE;
+      music.volume = .65 * Math.max(0, Math.min(1, (EXIT_AT - t) / .85));
+      const { width, height } = fireworks.size();
+      const aperture = curtainAperture(sourceTime, video.videoWidth, video.videoHeight, width, height);
+      paintPlate(sourceTime, width, height);
+      updateCountdown(t, aperture);
+      updateReadyMessage(t, aperture);
+      updateLoveMessage(t, aperture);
+      if (t < lastVideoTime - .1) {
+        nextEdge = Math.max(.35, t);
+        nextInside = Math.max(INSIDE_START, t);
+        nextFountain = Math.max(.6, t);
+        finale = false;
+        fireworks.reset();
+      }
+      lastVideoTime = t;
+      if (!video.paused && !video.ended && t >= 21.3 && !finale) showFinale(aperture);
+      if (!reviewMode && !video.paused && t >= EXIT_AT) {
+        finish();
+        return;
+      }
+      if (!finale && !video.paused && !video.ended) {
+        if (aperture && aperture.right - aperture.left > 35 && t >= nextEdge) {
+          const { left, right, top, bottom } = aperture;
+          const w = right - left, h = bottom - top;
+          // Bursts sit just inside the opening, behind the velvet.
+          fireworks.burst(left + w * .12, top + h * (.2 + Math.random() * .42));
+          fireworks.burst(right - w * .12, top + h * (.2 + Math.random() * .42));
+          nextEdge = t + .55;
+          crackle();
+        }
+        if (aperture && aperture.right - aperture.left > 80 && t >= nextFountain) {
+          const { left, right, top, bottom } = aperture;
+          for (const x of [.1, .28, .72, .9])
+            fireworks.fountain(left + (right - left) * x, bottom - (bottom - top) * .03, x < .5 ? 28 : -28);
+          nextFountain = t + .4;
+        }
+        if (aperture && aperture.right - aperture.left > 80 && t >= nextInside) {
+          const { left, right, top, bottom } = aperture;
+          const w = right - left, h = bottom - top;
+          for (const x of [.23, .5, .77]) {
+            fireworks.burst(left + w * (x + (Math.random() - .5) * .09),
+              top + h * (.2 + Math.random() * .42), true);
+          }
+          if (Math.random() > .45)
+            fireworks.burst(left + w * .5, top + h * .18, true);
+          nextInside = t + .65;
+          crackle();
+        }
+      }
+      if (finale && aperture && !video.paused && t >= nextFountain) {
+        const { left, right, top, bottom } = aperture;
+        for (const x of [.12, .3, .5, .7, .88])
+          fireworks.burst(left + (right - left) * x, top + (bottom - top) * (.16 + Math.random() * .32), true);
+        nextFountain = t + .55;
+        crackle();
+      }
+      fireworks.draw(time, aperture);
+      frame = requestAnimationFrame(tick);
+    }
+    function stopCelebration() {
+      cancelAnimationFrame(frame);
+      clearTimeout(endTimer);
+      fireworks.reset();
+      updateCountdown(0, null);
+      updateReadyMessage(0, null);
+      updateLoveMessage(0, null);
+      finale = false;
+      nextEdge = .35;
+      nextInside = INSIDE_START;
+      nextFountain = .6;
+      lastVideoTime = 0;
+    }
+    function showFinale(stage) {
+      if (!active) return;
+      finale = true;
+      nextFountain = 0;
+      if (stage) for (const x of [.1, .2, .3, .4, .5, .6, .7, .8, .9])
+        fireworks.burst(stage.left + (stage.right - stage.left) * x,
+          stage.top + (stage.bottom - stage.top) * (.12 + Math.random() * .3), true);
+      crackle();
+    }
+
+    function updateSound() {
+      sound.textContent = soundBlocked ? 'Tap for sound' : soundEnabled ? 'Mute sound' : 'Play music';
+      sound.setAttribute('aria-pressed', String(soundEnabled));
+    }
+    function finish() {
+      if (!active) return;
+      active = false;
+      stopCelebration();
+      video.pause();
+      intro.classList.add('leaving');
+      intro.inert = true;
+      home.inert = false;
+      document.body.classList.remove('opening');
+      hideTimer = setTimeout(() => {
+        intro.hidden = true;
+        home.querySelector('h1').focus({ preventScroll: true });
+      }, reducedMotion.matches ? 0 : 1150);
+    }
+    function playOpening() {
+      video.play().catch(() => {
+        if (active) fallback.hidden = false;
+      });
+    }
+    function showLaunchGate() {
+      clearTimeout(hideTimer);
+      active = false;
+      stopCelebration();
+      video.pause();
+      music.pause();
+      intro.hidden = false;
+      intro.inert = false;
+      intro.classList.remove('leaving');
+      intro.classList.remove('show-curtain-still', 'blend-curtain');
+      intro.classList.add('awaiting-launch');
+      launchGate.hidden = false;
+      home.inert = true;
+      document.body.classList.add('opening');
+      if (video.readyState >= 1) video.currentTime = .8;
+    }
+    function start(forcePlayback = false, withMusic = false) {
+      clearTimeout(hideTimer);
+      stopCelebration();
+      active = true;
+      intro.hidden = false;
+      intro.inert = false;
+      intro.classList.remove('leaving');
+      intro.classList.remove('awaiting-launch');
+      if (withMusic) intro.classList.add('show-curtain-still');
+      launchGate.hidden = true;
+      home.inert = true;
+      document.body.classList.add('opening');
+      fallback.hidden = true;
+      soundEnabled = withMusic;
+      soundBlocked = false;
+      musicOffset = 0;
+      music.pause();
+      if (music.readyState >= 1) music.currentTime = 0;
+      video.muted = true;
+      music.muted = !soundEnabled;
+      video.defaultPlaybackRate = PLAYBACK_RATE;
+      video.playbackRate = PLAYBACK_RATE;
+      updateSound();
+      progress.style.width = '0%';
+      if (reducedMotion.matches && forcePlayback !== true && !reviewMode) {
+        finish();
+        return;
+      }
+      video.currentTime = 0;
+      if (!reviewMode || forcePlayback === true) playOpening();
+      else video.pause();
+      frame = requestAnimationFrame(tick);
+    }
+    video.addEventListener('playing', () => {
+      fallback.hidden = true;
+      if (intro.classList.contains('show-curtain-still')) intro.classList.add('blend-curtain');
+      playMusic();
+    });
+    document.querySelector('.curtain-still').addEventListener('animationend', () => {
+      intro.classList.remove('show-curtain-still', 'blend-curtain');
+    });
+    video.addEventListener('loadedmetadata', () => {
+      if (intro.classList.contains('awaiting-launch')) video.currentTime = .8;
+    });
+    video.addEventListener('pause', () => music.pause());
+    video.addEventListener('seeking', syncMusic);
+    video.addEventListener('seeked', syncMusic);
+    music.addEventListener('loadedmetadata', syncMusic);
+    video.addEventListener('ended', () => {
+      if (reviewMode) { reviewPlay.textContent = 'Play'; return; }
+      finish();
+    });
+    video.addEventListener('timeupdate', () => {
+      if (Number.isFinite(video.duration) && video.duration > 0)
+        progress.style.width = (100 * video.currentTime / video.duration) + '%';
+    });
+    video.addEventListener('error', () => {
+      if (!active) return;
+      document.querySelector('#fallback-message').textContent = 'The video could not load. You can skip the opening.';
+      document.querySelector('#play').hidden = true;
+      fallback.hidden = false;
+    });
+    sound.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBlocked = false;
+      music.muted = !soundEnabled;
+      if (soundEnabled) {
+        musicOffset = video.currentTime / PLAYBACK_RATE - music.currentTime;
+        playMusic();
+        prepareSound();
+      }
+      else music.pause();
+      updateSound();
+    });
+    document.querySelector('#play').addEventListener('click', playOpening);
+    document.querySelector('#skip').addEventListener('click', finish);
+    document.querySelector('#launch-button').addEventListener('click', () => {
+      start(true, true);
+      prepareSound();
+      playMusic();
+    });
+    document.querySelector('#replay').addEventListener('click', showLaunchGate);
+    document.querySelector('#review-open').addEventListener('click', () => {
+      location.search = '?review=1';
+    });
+    function formatTime(seconds) {
+      const tenths = Math.floor(Math.max(0, seconds) * 10);
+      const mins = Math.floor(tenths / 600);
+      const secs = Math.floor(tenths / 10) % 60;
+      return mins + ':' + String(secs).padStart(2, '0') + '.' + tenths % 10;
+    }
+    function updateReview() {
+      if (!reviewMode) return;
+      const duration = Number.isFinite(video.duration) ? video.duration / PLAYBACK_RATE : INTRO_SECONDS;
+      const current = video.currentTime / PLAYBACK_RATE;
+      reviewSeek.value = current;
+      reviewTime.textContent = formatTime(current) + ' / ' + formatTime(duration);
+      reviewPlay.textContent = video.paused ? 'Play' : 'Pause';
+      for (const button of reviewMarkers.children)
+        button.setAttribute('aria-current', String(Number(button.dataset.second) === Math.floor(current)));
+    }
+    function reviewSeekTo(seconds) {
+      if (!Number.isFinite(video.duration)) return;
+      video.pause();
+      video.currentTime = Math.max(0, Math.min(video.duration, seconds * PLAYBACK_RATE));
+      updateReview();
+    }
+    if (reviewMode) {
+      intro.classList.add('reviewing');
+      reviewPanel.hidden = false;
+      let markStart = null, markEnd = null;
+      const selection = document.querySelector('#review-selection');
+      const updateSelection = () => {
+        selection.textContent = 'Marked section · ' +
+          (markStart === null ? '—' : formatTime(markStart)) + ' to ' +
+          (markEnd === null ? '—' : formatTime(markEnd));
+      };
+      document.querySelector('#mark-start').addEventListener('click', () => {
+        markStart = video.currentTime / PLAYBACK_RATE;
+        updateSelection();
+      });
+      document.querySelector('#mark-end').addEventListener('click', () => {
+        markEnd = video.currentTime / PLAYBACK_RATE;
+        updateSelection();
+      });
+      document.querySelector('#review-exit').addEventListener('click', () => {
+        location.search = '';
+      });
+      const setupMarkers = () => {
+        if (!Number.isFinite(video.duration)) return;
+        const duration = video.duration / PLAYBACK_RATE;
+        reviewSeek.max = duration;
+        reviewMarkers.replaceChildren();
+        for (let s = 0; s <= Math.round(duration); s++) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = s;
+          button.dataset.second = s;
+          button.setAttribute('aria-label', 'Inspect second ' + s);
+          button.addEventListener('click', () => reviewSeekTo(s));
+          reviewMarkers.append(button);
+        }
+        updateReview();
+      };
+      video.addEventListener('loadedmetadata', setupMarkers);
+      if (video.readyState >= 1) setupMarkers();
+      for (const event of ['timeupdate', 'seeked', 'play', 'pause', 'ended'])
+        video.addEventListener(event, updateReview);
+      reviewSeek.addEventListener('input', () => reviewSeekTo(Number(reviewSeek.value)));
+      reviewPlay.addEventListener('click', () => {
+        if (video.paused) {
+          if (video.ended) video.currentTime = 0;
+          playOpening();
+        } else video.pause();
+      });
+      document.querySelector('#review-back').addEventListener('click', () => reviewSeekTo(video.currentTime / PLAYBACK_RATE - 1));
+      document.querySelector('#review-forward').addEventListener('click', () => reviewSeekTo(video.currentTime / PLAYBACK_RATE + 1));
+    }
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && active) finish();
+    });
+    if (reviewMode) start();
+    else showLaunchGate();
+  </script>
+</body>
+</html>

@@ -1,9 +1,7 @@
 # Royal Curtain Opening — Version 12
 
-Version 12 keeps the 400 small confetti pieces and animates the lower curtain hem
-upward as the main curtain opens. It covers the hem's original position with the
-stage floor visible from the opening video, so the lower strip leaves the screen
-instead of remaining fixed. The full video frame fits the screen. Version 11
+Version 12 restores the curtain opening from Version 11. It keeps the full video
+frame visible and the 400 small confetti pieces after the opening. Version 11
 remains available as a backup.
 
 After the homepage appears, colorful pieces sampled from the supplied

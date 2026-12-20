@@ -52,7 +52,6 @@
     #curtain-intro.awaiting-launch .intro-bottom,
     #curtain-intro.awaiting-launch .progress-track { display: none }
     #curtain-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill }
-    #curtain-hem { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1 }
     .intro-top, .intro-bottom {
       position: absolute; left: 0; right: 0; display: flex; align-items: center;
       justify-content: space-between; gap: .75rem; padding: max(1rem, 2.5vh) max(1rem, 3vw);
@@ -236,7 +235,6 @@
   </main>
   <section id="curtain-intro" class="awaiting-launch" aria-label="Curtain opening">
     <video id="curtain-video" src="curtain_intro_1080p.mp4" muted playsinline preload="auto"></video>
-    <canvas id="curtain-hem" aria-hidden="true"></canvas>
     <img class="curtain-still" src="royal-curtain.jpg" alt="" fetchpriority="high">
     <!-- Replace this file to change the opening music. -->
     <audio id="launch-music" src="launch-music.mp3" preload="auto" muted></audio>
@@ -352,50 +350,7 @@
     const patchCanvas = document.querySelector('#clean-patch');
     const patchContext = patchCanvas.getContext('2d');
     const cleanPatch = document.createElement('canvas');
-    const hemCanvas = document.querySelector('#curtain-hem');
-    const hemContext = hemCanvas.getContext('2d');
-    const hemBackdrop = document.createElement('canvas');
-    hemBackdrop.width = 480;
-    hemBackdrop.height = 24;
-    const hemBackdropContext = hemBackdrop.getContext('2d');
-    let hemBackdropReady = false;
     let patchReady = false;
-    function captureHemBackdrop() {
-      const still = document.querySelector('.curtain-still');
-      if (!still.complete || !still.naturalWidth || !still.naturalHeight) return;
-      hemBackdropContext.drawImage(still,
-        still.naturalWidth * .10, still.naturalHeight * .96,
-        still.naturalWidth * .80, still.naturalHeight * .04,
-        0, 0, hemBackdrop.width, hemBackdrop.height);
-      hemBackdropReady = true;
-    }
-    const hemStill = document.querySelector('.curtain-still');
-    if (hemStill.complete) captureHemBackdrop();
-    else hemStill.addEventListener('load', captureHemBackdrop, { once: true });
-    function paintLowerCurtain(sourceTime, width, height, aperture) {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      const pixelWidth = Math.round(width * dpr), pixelHeight = Math.round(height * dpr);
-      if (hemCanvas.width !== pixelWidth || hemCanvas.height !== pixelHeight) {
-        hemCanvas.width = pixelWidth;
-        hemCanvas.height = pixelHeight;
-      }
-      hemContext.setTransform(dpr, 0, 0, dpr, 0, 0);
-      hemContext.clearRect(0, 0, width, height);
-      if (!hemBackdropReady || !video.videoWidth || sourceTime < 1.8 || sourceTime > 14.35) return;
-      const x = width * .10, bandWidth = width * .80;
-      const y = height * .90, bandHeight = height * .10;
-      // Replace the fixed hem with the stage visible in a clean, open frame.
-      hemContext.drawImage(hemBackdrop, 0, 0, hemBackdrop.width, hemBackdrop.height,
-        x, y, bandWidth, bandHeight);
-      const progress = aperture
-        ? Math.max(0, Math.min(1, (aperture.right - aperture.left) / (width * .79))) : 0;
-      const lift = bandHeight * 2.4 * progress;
-      hemContext.globalAlpha = 1 - Math.pow(progress, .7);
-      hemContext.drawImage(video, video.videoWidth * .10, video.videoHeight * .90,
-        video.videoWidth * .80, video.videoHeight * .055,
-        x, y + bandHeight * .10 - lift, bandWidth, bandHeight * .55);
-      hemContext.globalAlpha = 1;
-    }
     function capturePlate(source) {
       if (!source.videoWidth || !source.videoHeight) return;
       cleanPatch.width = 640;
@@ -551,7 +506,6 @@
       const { width, height } = fireworks.size();
       const aperture = curtainAperture(sourceTime, video.videoWidth, video.videoHeight, width, height);
       paintPlate(sourceTime, width, height);
-      paintLowerCurtain(sourceTime, width, height, aperture);
       updateCountdown(t, aperture);
       updateReadyMessage(t, aperture);
       updateLoveMessage(t, aperture);
